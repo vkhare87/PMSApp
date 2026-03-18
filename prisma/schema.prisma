@@ -1,13 +1,202 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  provider = "prisma-client-js"
 }
 
 datasource db {
   provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+
+// ─── Users & Roles ─────────────────────────────────────
+
+model User {
+  id           String   @id @default(cuid())
+  employeeId   String   @unique
+  name         String
+  email        String   @unique
+  passwordHash String
+  designation  String?
+  division     String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  roles              Role[]
+  reports            Report[]
+  evaluations        Evaluation[]
+  chairmanReviews    ChairmanReview[]
+  committeeDecisions CommitteeDecision[]
+  auditLogs          AuditLog[]
+  notifications      Notification[]
+}
+
+model Role {
+  id     String @id @default(cuid())
+  name   String // SCIENTIST, COLLEGIUM_MEMBER, COLLEGIUM_CHAIRMAN, EMPOWERED_COMMITTEE, ADMINISTRATOR
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, name])
+}
+
+// ─── Appraisal Cycle ───────────────────────────────────
+
+model AppraisalCycle {
+  id        String   @id @default(cuid())
+  name      String
+  startDate DateTime
+  endDate   DateTime
+  status    String   @default("OPEN") // OPEN, CLOSED, ARCHIVED
+  createdAt DateTime @default(now())
+
+  reports Report[]
+}
+
+// ─── Report (Work Report + Self-Appraisal) ─────────────
+
+model Report {
+  id          String @id @default(cuid())
+  cycleId     String
+  scientistId String
+  status      String @default("DRAFT")
+
+  periodFrom DateTime?
+  periodTo   DateTime?
+  selfScore  Float?
+
+  submittedAt DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  cycle     AppraisalCycle @relation(fields: [cycleId], references: [id])
+  scientist User           @relation(fields: [scientistId], references: [id])
+
+  sections          ReportSection[]
+  annexures         Annexure[]
+  evaluations       Evaluation[]
+  chairmanReview    ChairmanReview?
+  committeeDecision CommitteeDecision?
+
+  @@unique([cycleId, scientistId])
+}
+
+model ReportSection {
+  id         String   @id @default(cuid())
+  reportId   String
+  sectionKey String
+  data       String   // JSON blob
+  updatedAt  DateTime @updatedAt
+
+  report Report @relation(fields: [reportId], references: [id], onDelete: Cascade)
+
+  @@unique([reportId, sectionKey])
+}
+
+model Annexure {
+  id         String   @id @default(cuid())
+  reportId   String
+  fileName   String
+  filePath   String
+  fileSize   Int
+  mimeType   String
+  uploadedAt DateTime @default(now())
+
+  report Report @relation(fields: [reportId], references: [id], onDelete: Cascade)
+}
+
+// ─── Stage 2: Collegium Evaluation ─────────────────────
+
+model Evaluation {
+  id          String @id @default(cuid())
+  reportId    String
+  evaluatorId String
+
+  rdScore           Float?
+  publicationsScore Float?
+  financialScore    Float?
+  fieldWorkScore    Float?
+  policyScore       Float?
+  hrdScore          Float?
+  awardsScore       Float?
+  overallScore      Float?
+
+  personalityScore     Float?
+  logicalThinkingScore Float?
+  leadershipScore      Float?
+  communicationScore   Float?
+  crisisHandlingScore  Float?
+
+  comments    String?
+  status      String   @default("PENDING")
+  completedAt DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  report    Report @relation(fields: [reportId], references: [id])
+  evaluator User   @relation(fields: [evaluatorId], references: [id])
+
+  @@unique([reportId, evaluatorId])
+}
+
+// ─── Stage 2b: Chairman Review ─────────────────────────
+
+model ChairmanReview {
+  id         String @id @default(cuid())
+  reportId   String @unique
+  chairmanId String
+
+  collegiumAverage Float?
+  recommendedMin   Float?
+  recommendedMax   Float?
+  comments         String?
+  completedAt      DateTime?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  report   Report @relation(fields: [reportId], references: [id])
+  chairman User   @relation(fields: [chairmanId], references: [id])
+}
+
+// ─── Stage 3: Empowered Committee ──────────────────────
+
+model CommitteeDecision {
+  id       String @id @default(cuid())
+  reportId String @unique
+  memberId String
+
+  decision      String // CONCUR, UPGRADE, DOWNGRADE
+  finalScore    Float
+  justification String
+  completedAt   DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  report Report @relation(fields: [reportId], references: [id])
+  member User   @relation(fields: [memberId], references: [id])
+}
+
+// ─── Cross-cutting ─────────────────────────────────────
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  userId     String
+  action     String
+  entityType String
+  entityId   String
+  details    String?
+  createdAt  DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String
+  message   String
+  link      String?
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
 }

@@ -1,0 +1,99 @@
+import { NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth-options";
+import { prisma } from "@/lib/prisma";
+import { createAuditLog } from "@/lib/audit";
+
+export async function GET() {
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session?.user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const { id: userId, roles } = session.user;
+
+    let reports;
+
+    if (roles.includes("ADMINISTRATOR")) {
+      reports = await prisma.report.findMany({
+        include: {
+          cycle: { select: { name: true } },
+          scientist: { select: { name: true } },
+        },
+        orderBy: { createdAt: "desc" },
+      });
+    } else if (roles.includes("SCIENTIST")) {
+      reports = await prisma.report.findMany({
+        where: { scientistId: userId },
+        include: {
+          cycle: { select: { name: true } },
+          scientist: { select: { name: true } },
+        },
+        orderBy: { createdAt: "desc" },
+      });
+    } else {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+
+    return NextResponse.json(reports);
+  } catch (error) {
+    console.error("Error fetching reports:", error);
+    return NextResponse.json(
+      { error: "Failed to fetch reports" },
+      { status: 500 }
+    );
+  }
+}
+
+export async function POST(request: Request) {
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session?.user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const { id: userId, roles } = session.user;
+
+    if (!roles.includes("SCIENTIST")) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+
+    const body = await request.json();
+    const { cycleId } = body;
+
+    if (!cycleId) {
+      return NextResponse.json(
+        { error: "cycleId is required" },
+        { status: 400 }
+      );
+    }
+
+    const report = await prisma.report.create({
+      data: {
+        cycleId,
+        scientistId: userId,
+        status: "DRAFT",
+      },
+      include: {
+        cycle: { select: { name: true } },
+        scientist: { select: { name: true } },
+      },
+    });
+
+    await createAuditLog({
+      userId,
+      action: "REPORT_CREATED",
+      entityType: "Report",
+      entityId: report.id,
+    });
+
+    return NextResponse.json(report, { status: 201 });
+  } catch (error) {
+    console.error("Error creating report:", error);
+    return NextResponse.json(
+      { error: "Failed to create report" },
+      { status: 500 }
+    );
+  }
+}

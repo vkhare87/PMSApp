@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(where python:*)",
+      "Bash(where node:*)",
+      "Bash(where npm:*)",
+      "Bash(C:/Python314/python.exe -m pip install olefile --quiet)",
+      "Bash(npm --version)",
+      "Bash(npx --yes create-next-app@latest --help)",
+      "Bash(npx create-next-app@latest . --typescript --tailwind --app --src-dir --use-npm --eslint --no-turbopack --import-alias \"@/*\")",
+      "Bash(npm install:*)",
+      "Bash(npx shadcn@latest init -d --style default --base-color slate)",
+      "Bash(npx shadcn@latest init -d)"
+    ]
+  }
+}

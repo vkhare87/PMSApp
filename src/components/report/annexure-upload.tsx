@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Trash2, Upload, FileText } from "lucide-react";
+import { Trash2, Upload, FileText, Download } from "lucide-react";
 import { toast } from "sonner";
 
 interface Annexure {
@@ -11,6 +11,7 @@ interface Annexure {
   fileName: string;
   fileSize: number;
   uploadedAt: string;
+  url?: string | null;
 }
 
 interface AnnexureUploadProps {
@@ -37,20 +38,20 @@ export function AnnexureUpload({
 
     setUploading(true);
     try {
+      const formData = new FormData();
       for (const file of Array.from(files)) {
-        const formData = new FormData();
-        formData.append("file", file);
-
-        const res = await fetch(`/api/reports/${reportId}/annexures`, {
-          method: "POST",
-          body: formData,
-        });
-
-        if (!res.ok) throw new Error(`Failed to upload ${file.name}`);
-
-        const newAnnexure = await res.json();
-        setAnnexures((prev) => [...prev, newAnnexure]);
+        formData.append("files", file);
       }
+
+      const res = await fetch(`/api/reports/${reportId}/annexures`, {
+        method: "POST",
+        body: formData,
+      });
+
+      if (!res.ok) throw new Error("Failed to upload files");
+
+      const newAnnexures = await res.json();
+      setAnnexures((prev) => [...prev, ...newAnnexures]);
       toast.success("File(s) uploaded successfully");
     } catch {
       toast.error("Failed to upload file(s)");
@@ -62,10 +63,11 @@ export function AnnexureUpload({
 
   const handleDelete = async (annexureId: string) => {
     try {
-      const res = await fetch(
-        `/api/reports/${reportId}/annexures/${annexureId}`,
-        { method: "DELETE" }
-      );
+      const res = await fetch(`/api/reports/${reportId}/annexures`, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ annexureId }),
+      });
       if (!res.ok) throw new Error("Failed to delete");
       setAnnexures((prev) => prev.filter((a) => a.id !== annexureId));
       toast.success("File deleted");
@@ -98,14 +100,33 @@ export function AnnexureUpload({
                     </p>
                   </div>
                 </div>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => handleDelete(annexure.id)}
-                  className="h-8 w-8 text-destructive hover:text-destructive"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </Button>
+                <div className="flex items-center gap-1">
+                  {annexure.url && (
+                    <a
+                      href={annexure.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      download={annexure.fileName}
+                    >
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8"
+                        type="button"
+                      >
+                        <Download className="h-4 w-4" />
+                      </Button>
+                    </a>
+                  )}
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => handleDelete(annexure.id)}
+                    className="h-8 w-8 text-destructive hover:text-destructive"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </div>
               </div>
             ))}
           </div>

@@ -3,10 +3,10 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
-
 
 // ─── Users & Roles ─────────────────────────────────────
 
@@ -18,6 +18,8 @@ model User {
   passwordHash String
   designation  String?
   division     String?
+  coreArea     String?
+  expertise    String?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
@@ -28,6 +30,10 @@ model User {
   committeeDecisions CommitteeDecision[]
   auditLogs          AuditLog[]
   notifications      Notification[]
+  collegiumMemberships CollegiumMember[]
+
+  @@index([division])
+  @@index([designation])
 }
 
 model Role {
@@ -37,6 +43,33 @@ model Role {
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, name])
+  @@index([name])
+}
+
+// ─── Collegium Structure ───────────────────────────────
+
+model Collegium {
+  id          String @id @default(cuid())
+  name        String
+  description String?
+  cycleId     String
+
+  cycle   AppraisalCycle   @relation(fields: [cycleId], references: [id])
+  members CollegiumMember[]
+
+  @@unique([name, cycleId])
+}
+
+model CollegiumMember {
+  id          String @id @default(cuid())
+  collegiumId String
+  userId      String
+  role        String // CHAIRMAN, MEMBER
+
+  collegium Collegium @relation(fields: [collegiumId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id])
+
+  @@unique([collegiumId, userId])
 }
 
 // ─── Appraisal Cycle ───────────────────────────────────
@@ -49,7 +82,10 @@ model AppraisalCycle {
   status    String   @default("OPEN") // OPEN, CLOSED, ARCHIVED
   createdAt DateTime @default(now())
 
-  reports Report[]
+  reports    Report[]
+  collegiums Collegium[]
+
+  @@index([status])
 }
 
 // ─── Report (Work Report + Self-Appraisal) ─────────────
@@ -78,18 +114,22 @@ model Report {
   committeeDecision CommitteeDecision?
 
   @@unique([cycleId, scientistId])
+  @@index([status])
+  @@index([scientistId])
+  @@index([cycleId])
 }
 
 model ReportSection {
   id         String   @id @default(cuid())
   reportId   String
   sectionKey String
-  data       String   // JSON blob
+  data       Json     // Native JSON type for PostgreSQL
   updatedAt  DateTime @updatedAt
 
   report Report @relation(fields: [reportId], references: [id], onDelete: Cascade)
 
   @@unique([reportId, sectionKey])
+  @@index([reportId])
 }
 
 model Annexure {
@@ -102,6 +142,8 @@ model Annexure {
   uploadedAt DateTime @default(now())
 
   report Report @relation(fields: [reportId], references: [id], onDelete: Cascade)
+
+  @@index([reportId])
 }
 
 // ─── Stage 2: Collegium Evaluation ─────────────────────
@@ -136,6 +178,9 @@ model Evaluation {
   evaluator User   @relation(fields: [evaluatorId], references: [id])
 
   @@unique([reportId, evaluatorId])
+  @@index([reportId])
+  @@index([evaluatorId])
+  @@index([status])
 }
 
 // ─── Stage 2b: Chairman Review ─────────────────────────
@@ -155,6 +200,8 @@ model ChairmanReview {
 
   report   Report @relation(fields: [reportId], references: [id])
   chairman User   @relation(fields: [chairmanId], references: [id])
+
+  @@index([chairmanId])
 }
 
 // ─── Stage 3: Empowered Committee ──────────────────────
@@ -173,6 +220,8 @@ model CommitteeDecision {
 
   report Report @relation(fields: [reportId], references: [id])
   member User   @relation(fields: [memberId], references: [id])
+
+  @@index([memberId])
 }
 
 // ─── Cross-cutting ─────────────────────────────────────
@@ -183,10 +232,14 @@ model AuditLog {
   action     String
   entityType String
   entityId   String
-  details    String?
+  details    Json?    // Native JSON for PostgreSQL
   createdAt  DateTime @default(now())
 
   user User @relation(fields: [userId], references: [id])
+
+  @@index([entityType, entityId])
+  @@index([userId])
+  @@index([createdAt])
 }
 
 model Notification {
@@ -199,4 +252,7 @@ model Notification {
   createdAt DateTime @default(now())
 
   user User @relation(fields: [userId], references: [id])
+
+  @@index([userId, read])
+  @@index([createdAt])
 }

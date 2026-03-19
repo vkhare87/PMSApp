@@ -1,11 +1,12 @@
 import { prisma } from "./prisma";
+import { Prisma } from "@prisma/client";
 
 export async function createAuditLog(params: {
   userId: string;
   action: string;
   entityType: string;
   entityId: string;
-  details?: Record<string, any>;
+  details?: Prisma.InputJsonValue | null;
 }) {
   return prisma.auditLog.create({
     data: {
@@ -13,7 +14,7 @@ export async function createAuditLog(params: {
       action: params.action,
       entityType: params.entityType,
       entityId: params.entityId,
-      details: params.details ? JSON.stringify(params.details) : null,
+      details: params.details ?? Prisma.JsonNull,
     },
   });
 }

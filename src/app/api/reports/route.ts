@@ -17,7 +17,13 @@ export async function GET() {
 
     if (roles.includes("ADMINISTRATOR")) {
       reports = await prisma.report.findMany({
-        include: {
+        select: {
+          id: true,
+          status: true,
+          periodFrom: true,
+          periodTo: true,
+          submittedAt: true,
+          updatedAt: true,
           cycle: { select: { name: true } },
           scientist: { select: { name: true } },
         },
@@ -26,7 +32,13 @@ export async function GET() {
     } else if (roles.includes("SCIENTIST")) {
       reports = await prisma.report.findMany({
         where: { scientistId: userId },
-        include: {
+        select: {
+          id: true,
+          status: true,
+          periodFrom: true,
+          periodTo: true,
+          submittedAt: true,
+          updatedAt: true,
           cycle: { select: { name: true } },
           scientist: { select: { name: true } },
         },

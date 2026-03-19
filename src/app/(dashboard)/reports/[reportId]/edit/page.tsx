@@ -45,11 +45,7 @@ export default async function EditReportPage({
   // Convert sections array to Record<string, any>
   const initialSections: Record<string, any> = {};
   for (const section of report.sections) {
-    try {
-      initialSections[section.sectionKey] = JSON.parse(section.data);
-    } catch {
-      initialSections[section.sectionKey] = {};
-    }
+    initialSections[section.sectionKey] = section.data ?? {};
   }
 
   const initialReport = {

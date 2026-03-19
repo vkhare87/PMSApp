@@ -10,7 +10,19 @@
       "Bash(npx create-next-app@latest . --typescript --tailwind --app --src-dir --use-npm --eslint --no-turbopack --import-alias \"@/*\")",
       "Bash(npm install:*)",
       "Bash(npx shadcn@latest init -d --style default --base-color slate)",
-      "Bash(npx shadcn@latest init -d)"
+      "Bash(npx shadcn@latest init -d)",
+      "Bash(npx shadcn@latest add button card input label textarea select badge tabs table dialog dropdown-menu separator toast -y)",
+      "Bash(npx shadcn@latest add button card input label textarea select badge tabs table dialog dropdown-menu separator sonner -y)",
+      "Bash(npx prisma:*)",
+      "Bash(npx tsx:*)",
+      "Bash(node -e \"const {PrismaClient} = require\\(''./src/generated/prisma/client''\\); console.log\\(typeof PrismaClient\\);\")",
+      "Bash(node -e \"const {PrismaClient} = require\\(''@prisma/client''\\); console.log\\(typeof PrismaClient\\);\")",
+      "Bash(rm -rf src/generated prisma/migrations prisma/dev.db)",
+      "Bash(rm -f prisma.config.ts)",
+      "Bash(npx next:*)",
+      "mcp__Claude_Preview__preview_start",
+      "Bash(cygpath -w \"D:/Claude/PMS/node_modules/.bin/next\")",
+      "Bash(node -e \":*)"
     ]
   }
 }

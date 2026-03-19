@@ -52,14 +52,10 @@ export default async function EvaluateReportPage({
     notFound();
   }
 
-  // Parse section data
+  // Section data is native JSON from PostgreSQL
   const sectionData: Record<string, any> = {};
   for (const section of report.sections) {
-    try {
-      sectionData[section.sectionKey] = JSON.parse(section.data);
-    } catch {
-      sectionData[section.sectionKey] = section.data;
-    }
+    sectionData[section.sectionKey] = section.data ?? {};
   }
 
   const isCompleted = evaluation.status === "COMPLETED";

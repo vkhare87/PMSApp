@@ -38,11 +38,7 @@ export default async function ViewReportPage({
 
   const sectionData: Record<string, any> = {};
   for (const section of report.sections) {
-    try {
-      sectionData[section.sectionKey] = JSON.parse(section.data);
-    } catch {
-      sectionData[section.sectionKey] = section.data;
-    }
+    sectionData[section.sectionKey] = section.data ?? {};
   }
 
   const isOwner = report.scientistId === userId;

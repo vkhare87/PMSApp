@@ -95,7 +95,7 @@ export function ReportWizard({
           {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(sectionsData[sectionKey] || {}),
+            body: JSON.stringify({ data: sectionsData[sectionKey] || {} }),
           }
         );
         if (!res.ok) throw new Error("Failed to save section");

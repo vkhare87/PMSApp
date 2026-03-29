@@ -4,6 +4,7 @@ export const ROLES = {
   COLLEGIUM_CHAIRMAN: "COLLEGIUM_CHAIRMAN",
   EMPOWERED_COMMITTEE: "EMPOWERED_COMMITTEE",
   ADMINISTRATOR: "ADMINISTRATOR",
+  SUPER_ADMIN: "SUPER_ADMIN",
 } as const;
 
 export type RoleName = (typeof ROLES)[keyof typeof ROLES];
@@ -14,7 +15,13 @@ export const REPORT_STATUS = {
   UNDER_COLLEGIUM_REVIEW: "UNDER_COLLEGIUM_REVIEW",
   CHAIRMAN_REVIEW: "CHAIRMAN_REVIEW",
   EMPOWERED_COMMITTEE_REVIEW: "EMPOWERED_COMMITTEE_REVIEW",
+  UNDER_DIRECTOR_REVIEW: "UNDER_DIRECTOR_REVIEW",
   FINALIZED: "FINALIZED",
+} as const;
+
+export const REPORT_TYPE = {
+  STANDARD: "STANDARD",
+  SCIENTIST_G: "SCIENTIST_G",
 } as const;
 
 export type ReportStatus = (typeof REPORT_STATUS)[keyof typeof REPORT_STATUS];
@@ -25,6 +32,7 @@ export const STATUS_LABELS: Record<string, string> = {
   UNDER_COLLEGIUM_REVIEW: "Under Collegium Review",
   CHAIRMAN_REVIEW: "Chairman Review",
   EMPOWERED_COMMITTEE_REVIEW: "Empowered Committee Review",
+  UNDER_DIRECTOR_REVIEW: "Under Director Review",
   FINALIZED: "Finalized",
 };
 
@@ -34,6 +42,7 @@ export const STATUS_COLORS: Record<string, string> = {
   UNDER_COLLEGIUM_REVIEW: "bg-yellow-100 text-yellow-700",
   CHAIRMAN_REVIEW: "bg-orange-100 text-orange-700",
   EMPOWERED_COMMITTEE_REVIEW: "bg-purple-100 text-purple-700",
+  UNDER_DIRECTOR_REVIEW: "bg-teal-100 text-teal-700",
   FINALIZED: "bg-green-100 text-green-700",
 };
 
@@ -104,6 +113,7 @@ export const NAV_ITEMS: Record<string, Array<{ href: string; label: string; icon
   EMPOWERED_COMMITTEE: [
     { href: "/dashboard", label: "Dashboard", icon: "LayoutDashboard" },
     { href: "/committee", label: "Committee Review", icon: "Scale" },
+    { href: "/director", label: "Director Review", icon: "Building2" },
   ],
   ADMINISTRATOR: [
     { href: "/dashboard", label: "Dashboard", icon: "LayoutDashboard" },
@@ -111,5 +121,17 @@ export const NAV_ITEMS: Record<string, Array<{ href: string; label: string; icon
     { href: "/admin/users", label: "Users", icon: "Users" },
     { href: "/admin/cycles", label: "Cycles", icon: "Calendar" },
     { href: "/admin/assignments", label: "Assignments", icon: "UserPlus" },
+    { href: "/admin/reports", label: "Report Tracker", icon: "FileSearch" },
+  ],
+  SUPER_ADMIN: [
+    { href: "/dashboard", label: "Dashboard", icon: "LayoutDashboard" },
+    { href: "/admin", label: "Administration", icon: "Settings" },
+    { href: "/admin/users", label: "Users", icon: "Users" },
+    { href: "/admin/cycles", label: "Cycles", icon: "Calendar" },
+    { href: "/admin/assignments", label: "Assignments", icon: "UserPlus" },
+    { href: "/admin/reports", label: "Report Tracker", icon: "FileSearch" },
+    { href: "/admin/reminders", label: "Reminders", icon: "Bell" },
+    { href: "/admin/audit-logs", label: "Audit Logs", icon: "ScrollText" },
+    { href: "/admin/scores", label: "Score Overview", icon: "BarChart3" },
   ],
 };

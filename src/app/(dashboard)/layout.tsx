@@ -28,8 +28,10 @@ export default async function DashboardLayout({
         userName={user.name}
         designation={user.designation}
       />
-      <main className="ml-64 pt-16 p-6">
-        {children}
+      <main className="ml-64 pt-16 p-6 min-h-screen">
+        <div className="max-w-7xl mx-auto">
+          {children}
+        </div>
       </main>
     </div>
   );

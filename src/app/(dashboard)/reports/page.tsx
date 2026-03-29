@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import Link from "next/link";
 import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
@@ -15,6 +17,7 @@ import {
 } from "@/components/ui/table";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { formatDate } from "@/lib/utils";
+import { ReportActions } from "./_components/report-actions";
 
 export default async function ReportsPage() {
   const session = await getServerSession(authOptions);
@@ -49,7 +52,7 @@ export default async function ReportsPage() {
         <CardContent>
           {reports.length === 0 ? (
             <p className="text-muted-foreground">
-              No reports found. Create your first report to get started.
+              No reports found. Click &quot;Create New Report&quot; to get started.
             </p>
           ) : (
             <Table>
@@ -75,20 +78,11 @@ export default async function ReportsPage() {
                     </TableCell>
                     <TableCell>{formatDate(report.submittedAt)}</TableCell>
                     <TableCell>
-                      <div className="flex items-center gap-2">
-                        <Link href={`/reports/${report.id}`}>
-                          <Button variant="outline" size="sm">
-                            View
-                          </Button>
-                        </Link>
-                        {report.status === "DRAFT" && (
-                          <Link href={`/reports/${report.id}/edit`}>
-                            <Button variant="outline" size="sm">
-                              Edit
-                            </Button>
-                          </Link>
-                        )}
-                      </div>
+                      <ReportActions
+                        reportId={report.id}
+                        cycleName={report.cycle.name}
+                        status={report.status}
+                      />
                     </TableCell>
                   </TableRow>
                 ))}

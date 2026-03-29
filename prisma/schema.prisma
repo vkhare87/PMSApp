@@ -16,21 +16,30 @@ model User {
   name         String
   email        String   @unique
   passwordHash String
-  designation  String?
-  division     String?
-  coreArea     String?
-  expertise    String?
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  designation          String?
+  division             String?
+  coreArea             String?
+  expertise            String?
+  level                Int?
+  highestQualification String?
+  dateOfJoining        DateTime?
+  dateOfBirth          DateTime?
+  category             String?   // Gen, SC, ST, OBC
+  group                String?   // Group-IV, Admin, CCO, etc.
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
 
   roles              Role[]
   reports            Report[]
   evaluations        Evaluation[]
   chairmanReviews    ChairmanReview[]
   committeeDecisions CommitteeDecision[]
+  directorReviews    DirectorReview[]
   auditLogs          AuditLog[]
   notifications      Notification[]
-  collegiumMemberships CollegiumMember[]
+  collegiumMemberships   CollegiumMember[]
+  collegiumAssignments   CollegiumScientist[]
+  scoreIntimations       ScoreIntimation[]
 
   @@index([division])
   @@index([designation])
@@ -38,7 +47,7 @@ model User {
 
 model Role {
   id     String @id @default(cuid())
-  name   String // SCIENTIST, COLLEGIUM_MEMBER, COLLEGIUM_CHAIRMAN, EMPOWERED_COMMITTEE, ADMINISTRATOR
+  name   String // SCIENTIST, COLLEGIUM_MEMBER, COLLEGIUM_CHAIRMAN, EMPOWERED_COMMITTEE, ADMINISTRATOR, SUPER_ADMIN
   userId String
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -54,8 +63,9 @@ model Collegium {
   description String?
   cycleId     String
 
-  cycle   AppraisalCycle   @relation(fields: [cycleId], references: [id])
-  members CollegiumMember[]
+  cycle      AppraisalCycle     @relation(fields: [cycleId], references: [id])
+  members    CollegiumMember[]
+  scientists CollegiumScientist[]
 
   @@unique([name, cycleId])
 }
@@ -70,6 +80,19 @@ model CollegiumMember {
   user      User      @relation(fields: [userId], references: [id])
 
   @@unique([collegiumId, userId])
+}
+
+// Scientists assigned to a collegium for assessment
+model CollegiumScientist {
+  id          String @id @default(cuid())
+  collegiumId String
+  userId      String
+
+  collegium Collegium @relation(fields: [collegiumId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id])
+
+  @@unique([collegiumId, userId])
+  @@index([userId])
 }
 
 // ─── Appraisal Cycle ───────────────────────────────────
@@ -95,6 +118,7 @@ model Report {
   cycleId     String
   scientistId String
   status      String @default("DRAFT")
+  reportType  String @default("STANDARD") // STANDARD | SCIENTIST_G
 
   periodFrom DateTime?
   periodTo   DateTime?
@@ -112,6 +136,8 @@ model Report {
   evaluations       Evaluation[]
   chairmanReview    ChairmanReview?
   committeeDecision CommitteeDecision?
+  scoreIntimation   ScoreIntimation?
+  directorReview    DirectorReview?
 
   @@unique([cycleId, scientistId])
   @@index([status])
@@ -224,6 +250,23 @@ model CommitteeDecision {
   @@index([memberId])
 }
 
+// ─── Stage 2c: Director Review (Scientist G only) ──────
+
+model DirectorReview {
+  id         String    @id @default(cuid())
+  reportId   String    @unique
+  directorId String
+  comments   String?
+  reviewedAt DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  report   Report @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  director User   @relation(fields: [directorId], references: [id])
+
+  @@index([directorId])
+}
+
 // ─── Cross-cutting ─────────────────────────────────────
 
 model AuditLog {
@@ -248,6 +291,7 @@ model Notification {
   title     String
   message   String
   link      String?
+  type      String   @default("GENERAL") // GENERAL, REMINDER, SCORE_INTIMATION, SYSTEM
   read      Boolean  @default(false)
   createdAt DateTime @default(now())
 
@@ -255,4 +299,25 @@ model Notification {
 
   @@index([userId, read])
   @@index([createdAt])
+  @@index([type])
+}
+
+// ─── Score Intimation ─────────────────────────────────────
+model ScoreIntimation {
+  id          String   @id @default(cuid())
+  reportId    String   @unique
+  scientistId String
+  cycleId     String
+  finalScore  Float
+  decision    String   // CONCUR, UPGRADE, DOWNGRADE
+  intimatedAt DateTime @default(now())
+  intimatedBy String   // Admin who triggered intimation
+  acknowledged Boolean @default(false)
+  acknowledgedAt DateTime?
+
+  report    Report @relation(fields: [reportId], references: [id])
+  scientist User   @relation(fields: [scientistId], references: [id])
+
+  @@index([scientistId])
+  @@index([cycleId])
 }

@@ -66,6 +66,7 @@ export default async function EditReportPage({
       reportId={reportId}
       initialSections={initialSections}
       initialReport={initialReport}
+      reportType={report.reportType}
     />
   );
 }

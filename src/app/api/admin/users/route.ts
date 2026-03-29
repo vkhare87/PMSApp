@@ -12,7 +12,7 @@ export async function GET() {
     }
 
     const { roles } = session.user;
-    if (!roles.includes("ADMINISTRATOR")) {
+    if (!roles.includes("ADMINISTRATOR") && !roles.includes("SUPER_ADMIN")) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
@@ -46,7 +46,8 @@ export async function POST(request: Request) {
     }
 
     const body = await request.json();
-    const { employeeId, name, email, password, designation, division, roles } =
+    const { employeeId, name, email, password, designation, division, roles,
+      level, highestQualification, dateOfJoining, dateOfBirth, category, group } =
       body;
 
     if (!employeeId || !name || !email || !password || !roles?.length) {
@@ -79,6 +80,12 @@ export async function POST(request: Request) {
         passwordHash,
         designation: designation || null,
         division: division || null,
+        level: level ? parseInt(level) : null,
+        highestQualification: highestQualification || null,
+        dateOfJoining: dateOfJoining ? new Date(dateOfJoining) : null,
+        dateOfBirth: dateOfBirth ? new Date(dateOfBirth) : null,
+        category: category || null,
+        group: group || null,
         roles: {
           create: roles.map((roleName: string) => ({ name: roleName })),
         },

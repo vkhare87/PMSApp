@@ -45,6 +45,22 @@ export async function PUT(
       );
     }
 
+    // If saving summary section, also update Report-level fields
+    if (sectionKey === "summary" && data) {
+      const updateData: Record<string, any> = {};
+      if (data.periodFrom) updateData.periodFrom = new Date(data.periodFrom);
+      if (data.periodTo) updateData.periodTo = new Date(data.periodTo);
+      if (data.selfScore !== undefined && data.selfScore !== "")
+        updateData.selfScore = parseFloat(data.selfScore);
+
+      if (Object.keys(updateData).length > 0) {
+        await prisma.report.update({
+          where: { id: reportId },
+          data: updateData,
+        });
+      }
+    }
+
     const section = await prisma.reportSection.upsert({
       where: {
         reportId_sectionKey: {

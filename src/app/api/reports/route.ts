@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth-options";
 import { prisma } from "@/lib/prisma";
 import { createAuditLog } from "@/lib/audit";
+import { isScientistG } from "@/lib/scientist-g";
 
 export async function GET() {
   try {
@@ -81,11 +82,19 @@ export async function POST(request: Request) {
       );
     }
 
+    const scientist = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { designation: true },
+    });
+
+    const reportType = isScientistG(scientist?.designation) ? "SCIENTIST_G" : "STANDARD";
+
     const report = await prisma.report.create({
       data: {
         cycleId,
         scientistId: userId,
         status: "DRAFT",
+        reportType,
       },
       include: {
         cycle: { select: { name: true } },

@@ -44,7 +44,7 @@ export default async function CommitteeReviewPage({
     where: { id: reportId },
     include: {
       cycle: true,
-      scientist: { select: { name: true, division: true, designation: true } },
+      scientist: { select: { name: true, division: true, designation: true, level: true } },
       evaluations: {
         include: {
           evaluator: { select: { name: true } },
@@ -81,7 +81,7 @@ export default async function CommitteeReviewPage({
           <CardTitle>Report Summary</CardTitle>
         </CardHeader>
         <CardContent>
-          <dl className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <dl className="grid grid-cols-1 gap-4 sm:grid-cols-4">
             <div>
               <dt className="text-sm font-medium text-muted-foreground">
                 Scientist
@@ -90,9 +90,15 @@ export default async function CommitteeReviewPage({
             </div>
             <div>
               <dt className="text-sm font-medium text-muted-foreground">
-                Division
+                Designation
               </dt>
-              <dd className="text-sm">{report.scientist.division || "-"}</dd>
+              <dd className="text-sm">{report.scientist.designation || "-"}</dd>
+            </div>
+            <div>
+              <dt className="text-sm font-medium text-muted-foreground">
+                Division / Level
+              </dt>
+              <dd className="text-sm">{report.scientist.division || "-"} / L{report.scientist.level || "-"}</dd>
             </div>
             <div>
               <dt className="text-sm font-medium text-muted-foreground">

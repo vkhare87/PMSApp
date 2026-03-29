@@ -11,7 +11,7 @@ export async function GET() {
     }
 
     const { roles } = session.user;
-    if (!roles.includes("ADMINISTRATOR")) {
+    if (!roles.includes("ADMINISTRATOR") && !roles.includes("SUPER_ADMIN")) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
@@ -42,7 +42,7 @@ export async function POST(request: Request) {
     }
 
     const { roles } = session.user;
-    if (!roles.includes("ADMINISTRATOR")) {
+    if (!roles.includes("ADMINISTRATOR") && !roles.includes("SUPER_ADMIN")) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 

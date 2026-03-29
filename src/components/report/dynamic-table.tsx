@@ -16,7 +16,8 @@ import { Trash2, Plus } from "lucide-react";
 export interface ColumnDef {
   key: string;
   label: string;
-  type: "text" | "number" | "date" | "textarea";
+  type: "text" | "number" | "date" | "textarea" | "select";
+  options?: string[];
 }
 
 interface DynamicTableProps {
@@ -88,6 +89,19 @@ export function DynamicTable({ columns, value, onChange }: DynamicTableProps) {
                           rows={2}
                           className="min-w-[140px] text-sm"
                         />
+                      ) : col.type === "select" ? (
+                        <select
+                          value={row[col.key] || ""}
+                          onChange={(e) =>
+                            updateCell(rowIndex, col.key, e.target.value)
+                          }
+                          className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm focus:outline-none focus:ring-1 focus:ring-ring min-w-[180px]"
+                        >
+                          <option value="">Select...</option>
+                          {col.options?.map((opt) => (
+                            <option key={opt} value={opt}>{opt}</option>
+                          ))}
+                        </select>
                       ) : (
                         <Input
                           type={col.type}

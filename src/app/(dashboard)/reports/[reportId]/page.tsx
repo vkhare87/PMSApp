@@ -7,6 +7,7 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { formatDate } from "@/lib/utils";
+import { DownloadPdfButton } from "@/components/reports/download-pdf-button";
 
 export default async function ViewReportPage({
   params,
@@ -57,6 +58,7 @@ export default async function ViewReportPage({
         </div>
         <div className="flex items-center gap-4">
           <StatusBadge status={report.status} />
+          {!isDraft && <DownloadPdfButton reportId={report.id} />}
           {isOwner && isDraft && (
             <Link href={`/reports/${report.id}/edit`}>
               <Button>Continue Editing</Button>
@@ -97,6 +99,22 @@ export default async function ViewReportPage({
               </dt>
               <dd className="text-sm">
                 {report.scientist.division || "-"}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-sm font-medium text-muted-foreground">
+                Level
+              </dt>
+              <dd className="text-sm">
+                {report.scientist.level || "-"}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-sm font-medium text-muted-foreground">
+                Qualification
+              </dt>
+              <dd className="text-sm">
+                {report.scientist.highestQualification || "-"}
               </dd>
             </div>
             <div>

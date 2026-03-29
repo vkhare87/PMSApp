@@ -37,10 +37,13 @@ export async function POST(
       );
     }
 
+    const isScientistGReport = report.reportType === "SCIENTIST_G";
+    const newStatus = isScientistGReport ? "UNDER_DIRECTOR_REVIEW" : "SUBMITTED";
+
     const updatedReport = await prisma.report.update({
       where: { id: reportId },
       data: {
-        status: "SUBMITTED",
+        status: newStatus,
         submittedAt: new Date(),
       },
       include: {
@@ -54,13 +57,22 @@ export async function POST(
       action: "REPORT_SUBMITTED",
       entityType: "Report",
       entityId: reportId,
+      details: { reportType: report.reportType, newStatus },
     });
 
-    await notifyByRole("ADMINISTRATOR", {
-      title: "Report Submitted",
-      message: `${userName} has submitted a report for review.`,
-      link: `/admin/assignments`,
-    });
+    if (isScientistGReport) {
+      await notifyByRole("EMPOWERED_COMMITTEE", {
+        title: "Scientist G Report Submitted",
+        message: `${userName} has submitted a work report for Director review.`,
+        link: `/director`,
+      });
+    } else {
+      await notifyByRole("ADMINISTRATOR", {
+        title: "Report Submitted",
+        message: `${userName} has submitted a report for review.`,
+        link: `/admin/assignments`,
+      });
+    }
 
     return NextResponse.json(updatedReport);
   } catch (error) {

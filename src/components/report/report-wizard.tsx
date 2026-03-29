@@ -1,13 +1,14 @@
 "use client";
 
 import { useState, useCallback } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { toast } from "sonner";
 import { ChevronLeft, ChevronRight, Save, Send } from "lucide-react";
 
-import { SummaryForm } from "./section-forms";
 import {
+  SummaryForm,
   SectionI1Form,
   SectionI2Form,
   SectionI3Form,
@@ -21,6 +22,8 @@ import {
   SectionIVForm,
   SectionVForm,
   SectionVIForm,
+  AppendixAForm,
+  ScientistGQuestionnaireForm,
 } from "./section-forms";
 import { AnnexureUpload } from "./annexure-upload";
 
@@ -36,6 +39,20 @@ const STEPS = [
   { key: "review", label: "Review & Submit" },
 ];
 
+const SCIENTIST_G_STEPS = [
+  { key: "summary", label: "Summary" },
+  { key: "rnd", label: "R&D Activities" },
+  { key: "publications", label: "Publications & Finance" },
+  { key: "fieldwork", label: "Field Work" },
+  { key: "policy", label: "Policy & Leadership" },
+  { key: "hrd", label: "HRD" },
+  { key: "awards", label: "Awards" },
+  { key: "questionnaire", label: "Questionnaire" },
+  { key: "appendixA", label: "Appendix A" },
+  { key: "annexures", label: "Annexures" },
+  { key: "review", label: "Review & Submit" },
+];
+
 // Map step keys to section keys used in the API
 const SECTION_KEYS: Record<string, string[]> = {
   summary: ["summary"],
@@ -45,6 +62,8 @@ const SECTION_KEYS: Record<string, string[]> = {
   policy: ["sectionIV"],
   hrd: ["sectionV"],
   awards: ["sectionVI"],
+  questionnaire: ["questionnaire"],
+  appendixA: ["appendixA"],
   annexures: ["annexures"],
   review: [],
 };
@@ -59,13 +78,18 @@ interface ReportWizardProps {
     status: string;
     [key: string]: any;
   };
+  reportType?: string;
 }
 
 export function ReportWizard({
   reportId,
   initialSections,
   initialReport,
+  reportType,
 }: ReportWizardProps) {
+  const isScientistG = reportType === "SCIENTIST_G";
+  const steps = isScientistG ? SCIENTIST_G_STEPS : STEPS;
+  const router = useRouter();
   const [currentStep, setCurrentStep] = useState(0);
   const [sectionsData, setSectionsData] = useState<Record<string, any>>({
     summary: {
@@ -84,7 +108,7 @@ export function ReportWizard({
   );
 
   const saveSectionData = async (stepIndex: number) => {
-    const stepKey = STEPS[stepIndex].key;
+    const stepKey = steps[stepIndex].key;
     const sectionKeys = SECTION_KEYS[stepKey];
 
     for (const sectionKey of sectionKeys) {
@@ -100,7 +124,7 @@ export function ReportWizard({
         );
         if (!res.ok) throw new Error("Failed to save section");
       } catch {
-        toast.error(`Failed to save ${STEPS[stepIndex].label}`);
+        toast.error(`Failed to save ${steps[stepIndex].label}`);
         return false;
       }
     }
@@ -122,7 +146,7 @@ export function ReportWizard({
   };
 
   const handleNext = async () => {
-    if (currentStep < STEPS.length - 1) {
+    if (currentStep < steps.length - 1) {
       const saved = await saveSectionData(currentStep);
       if (saved) {
         setCurrentStep(currentStep + 1);
@@ -136,19 +160,22 @@ export function ReportWizard({
         method: "POST",
       });
       if (!res.ok) throw new Error("Submission failed");
-      toast.success("Report submitted successfully");
+      toast.success("Report submitted successfully! Redirecting...");
+      router.push("/reports");
+      router.refresh();
     } catch {
       toast.error("Failed to submit report");
     }
   };
 
   const renderStepContent = () => {
-    switch (STEPS[currentStep].key) {
+    switch (steps[currentStep].key) {
       case "summary":
         return (
           <SummaryForm
             data={sectionsData.summary || {}}
             onChange={(data) => updateSection("summary", data)}
+            isScientistG={isScientistG}
           />
         );
       case "rnd":
@@ -225,6 +252,20 @@ export function ReportWizard({
             onChange={(data) => updateSection("sectionVI", data)}
           />
         );
+      case "questionnaire":
+        return (
+          <ScientistGQuestionnaireForm
+            data={sectionsData.questionnaire || {}}
+            onChange={(data) => updateSection("questionnaire", data)}
+          />
+        );
+      case "appendixA":
+        return (
+          <AppendixAForm
+            data={sectionsData.appendixA || {}}
+            onChange={(data) => updateSection("appendixA", data)}
+          />
+        );
       case "annexures":
         return (
           <AnnexureUpload
@@ -242,7 +283,7 @@ export function ReportWizard({
               changes.
             </p>
             <div className="grid gap-3">
-              {STEPS.slice(0, -1).map((step, index) => (
+              {steps.slice(0, -1).map((step, index) => (
                 <button
                   key={step.key}
                   onClick={() => setCurrentStep(index)}
@@ -266,7 +307,7 @@ export function ReportWizard({
     <div className="space-y-6">
       {/* Step Indicator */}
       <div className="flex items-center justify-between overflow-x-auto pb-2">
-        {STEPS.map((step, index) => (
+        {steps.map((step, index) => (
           <button
             key={step.key}
             onClick={() => {
@@ -321,7 +362,7 @@ export function ReportWizard({
           Save Draft
         </Button>
 
-        {currentStep === STEPS.length - 1 ? (
+        {currentStep === steps.length - 1 ? (
           <Button onClick={handleSubmit} className="gap-1">
             <Send className="h-4 w-4" />
             Submit

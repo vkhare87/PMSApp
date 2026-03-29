@@ -158,23 +158,37 @@ export async function PUT(
       details: { reportId: evaluation.reportId, overallScore },
     });
 
-    // Check if all evaluations for this report are now COMPLETED
-    const allEvaluations = await prisma.evaluation.findMany({
-      where: { reportId: evaluation.reportId },
-      select: { status: true },
+    // Check if all evaluations for this report are now COMPLETED (single count query)
+    const pendingCount = await prisma.evaluation.count({
+      where: { reportId: evaluation.reportId, status: { not: "COMPLETED" } },
     });
 
-    const allCompleted = allEvaluations.every(
-      (e) => e.status === "COMPLETED"
-    );
+    const allCompleted = pendingCount === 0;
 
     if (allCompleted) {
+      // Transition report to CHAIRMAN_REVIEW
+      const totalEvaluations = await prisma.evaluation.count({
+        where: { reportId: evaluation.reportId },
+      });
+      await prisma.report.update({
+        where: { id: evaluation.reportId },
+        data: { status: "CHAIRMAN_REVIEW" },
+      });
+
       await createAuditLog({
         userId,
         action: "ALL_EVALUATIONS_COMPLETED",
         entityType: "Report",
         entityId: evaluation.reportId,
-        details: { totalEvaluations: allEvaluations.length },
+        details: { totalEvaluations },
+      });
+
+      // Notify collegium chairmen
+      const { notifyByRole } = await import("@/lib/notifications");
+      await notifyByRole("COLLEGIUM_CHAIRMAN", {
+        title: "Report Ready for Chairman Review",
+        message: `All collegium evaluations have been completed. Please review and assign the recommended range.`,
+        link: `/chairman/${evaluation.reportId}`,
       });
     }
 

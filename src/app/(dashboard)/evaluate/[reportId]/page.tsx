@@ -30,6 +30,8 @@ export default async function EvaluateReportPage({
           employeeId: true,
           designation: true,
           division: true,
+          level: true,
+          highestQualification: true,
         },
       },
       cycle: { select: { name: true } },
@@ -109,6 +111,22 @@ export default async function EvaluateReportPage({
                   </dt>
                   <dd className="text-sm">
                     {report.scientist.division || "-"}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-sm font-medium text-muted-foreground">
+                    Level
+                  </dt>
+                  <dd className="text-sm">
+                    {report.scientist.level || "-"}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-sm font-medium text-muted-foreground">
+                    Qualification
+                  </dt>
+                  <dd className="text-sm">
+                    {report.scientist.highestQualification || "-"}
                   </dd>
                 </div>
               </dl>
